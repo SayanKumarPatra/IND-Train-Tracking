@@ -9,6 +9,7 @@ export type DataStatus =
 export type ProviderId = 'railradar' | 'qrail' | 'none';
 
 export type EndpointVerificationState =
+  | 'VERIFIED_LIVE'
   | 'DOC_VERIFIED_PLAN_UNVERIFIED'
   | 'UNVERIFIED_ENDPOINT'
   | 'UNVERIFIED_SCHEMA'
@@ -110,6 +111,9 @@ export interface NormalizedScheduleStop {
   distanceKm: number | null;
   day: number | null;
   platform: string | null;
+  isHalt?: boolean | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface NormalizedTrainScheduleData {
@@ -118,6 +122,7 @@ export interface NormalizedTrainScheduleData {
   sourceCode: string | null;
   destinationCode: string | null;
   runningDays: string[];
+  coachPosition?: string[];
   stops: NormalizedScheduleStop[];
 }
 

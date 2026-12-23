@@ -37,10 +37,10 @@ export const RAILRADAR_CAPABILITIES: readonly EndpointCapability[] = [
     provider: 'railradar',
     method: 'GET',
     path: '/trains/{number}',
-    verificationState: 'DOC_VERIFIED_PLAN_UNVERIFIED',
+    verificationState: 'VERIFIED_LIVE',
     requiresPaidPlan: false,
-    planLabel: 'Free/Hobby candidate (unverified)',
-    notes: 'Documented path /v1/trains/{number} with optional ?haltsOnly=true.',
+    planLabel: 'Verified live (HTTP 200 on Free/Hobby plan)',
+    notes: 'Verified live against /v1/trains/22436 returning data.train and data.route with coordinates.',
   },
   {
     service: 'between_stations',
@@ -260,6 +260,7 @@ export class RailRadarAdapter implements RailwayProviderAdapter {
       haltsOnly: haltsOnly ? 'true' : undefined,
     });
     const d = unwrapData(raw);
+    const trainObj = asRecord(d.train) ?? d;
     const stopsRaw = Array.isArray(d.route)
       ? d.route
       : Array.isArray(d.schedule)
@@ -283,31 +284,58 @@ export class RailRadarAdapter implements RailwayProviderAdapter {
           departureTime: pickString(s, ['departure', 'departureTime', 'scheduledDeparture']),
           haltMinutes: pickNumber(s, ['halt', 'haltMinutes']),
           distanceKm: pickNumber(s, ['distance', 'distanceKm']),
-          day: pickNumber(s, ['day']),
+          day: pickNumber(s, ['day', 'departureDay', 'arrivalDay']),
           platform: pickString(s, ['platform']),
+          isHalt: typeof s.isHalt === 'boolean' ? s.isHalt : null,
+          latitude: pickNumber(stn, ['lat', 'latitude']),
+          longitude: pickNumber(stn, ['lng', 'lon', 'longitude']),
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
 
     assertNotEmpty(d, stops.length > 0);
 
-    const runningDaysRaw = d.runningDays ?? d.days;
+    const runningDaysRaw = trainObj.runningDays ?? trainObj.days ?? d.runningDays ?? d.days;
     const runningDays = Array.isArray(runningDaysRaw)
       ? runningDaysRaw.filter((x): x is string => typeof x === 'string')
       : [];
+
+    const firstCoachStop = stopsRaw.find((item) => {
+      const rec = asRecord(item);
+      return typeof rec?.coachPosition === 'string' && rec.coachPosition.trim().length > 0;
+    });
+    const firstCoachPosition = firstCoachStop
+      ? pickString(asRecord(firstCoachStop) ?? {}, ['coachPosition'])
+      : null;
+
+    const haltStops = stops.filter((s) => s.isHalt !== false);
+    const coachPosition = firstCoachPosition
+      ? firstCoachPosition
+          .split('-')
+          .map((c) => c.trim())
+          .filter(Boolean)
+      : undefined;
 
     return {
       source: 'railradar',
       status: 'SCHEDULED',
       lastUpdatedAt: new Date().toISOString(),
-      verificationState: 'DOC_VERIFIED_PLAN_UNVERIFIED',
+      verificationState: 'VERIFIED_LIVE',
       data: {
-        trainNumber: pickString(d, ['number', 'trainNumber']) ?? trainNumber,
-        trainName: pickString(d, ['name', 'trainName']),
-        sourceCode: pickString(d, ['sourceCode', 'fromStationCode']) ?? stops[0]?.stationCode ?? null,
+        trainNumber: pickString(trainObj, ['number', 'trainNumber']) ?? trainNumber,
+        trainName: pickString(trainObj, ['name', 'trainName']),
+        sourceCode:
+          pickString(trainObj, ['sourceCode', 'fromStationCode']) ??
+          haltStops[0]?.stationCode ??
+          stops[0]?.stationCode ??
+          null,
         destinationCode:
-          pickString(d, ['destinationCode', 'toStationCode']) ?? stops[stops.length - 1]?.stationCode ?? null,
+          pickString(trainObj, ['destinationCode', 'toStationCode']) ??
+          haltStops[haltStops.length - 1]?.stationCode ??
+          stops[stops.length - 1]?.stationCode ??
+          null,
         runningDays,
+        ...(coachPosition ? { coachPosition } : {}),
         stops,
       },
     };

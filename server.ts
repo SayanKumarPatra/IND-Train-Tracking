@@ -1,4 +1,6 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ path: '.env.local', override: process.env.NODE_ENV !== 'production' });
+dotenv.config();
 import express, { type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import healthHandler from './api/health.ts';
