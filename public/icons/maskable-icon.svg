@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#F07818" />
+  <!-- Exact attached app icon centered inside 12% maskable safe area (389x389 box) -->
+  <image
+    href="/assets/aistudio/IND_Train_Tracking_App_Icon_74b15401.png"
+    x="61"
+    y="61"
+    width="390"
+    height="390"
+    preserveAspectRatio="xMidYMid meet"
+  />
+</svg>

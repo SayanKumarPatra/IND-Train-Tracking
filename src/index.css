@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * SolaimanLipi local font declaration.
+ * Drop SolaimanLipi.woff2 or SolaimanLipi.ttf into public/fonts/ and
+ * uncomment the url() line below so there are zero 404 requests until then.
+ */
+@font-face {
+  font-family: "SolaimanLipi";
+  src: local("SolaimanLipi"), local("SolaimanLipi Normal");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SolaimanLipi";
+  src: local("SolaimanLipi Bold"), local("SolaimanLipi");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-brand-primary: #F07818;
+  --color-brand-secondary: #FF9A3D;
+  --color-brand-light: #FFF0E3;
+  --color-brand-dark: #D4650F;
+  --color-surface-light: #F7F7F7;
+  --color-border-light: #EAEAEA;
+  --color-text-main: #292929;
+  --color-text-muted: #777777;
+  --color-danger: #DC2626;
+  --font-display: "Inter", "SolaimanLipi", "Noto Sans Bengali", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Inter", "SolaimanLipi", "Noto Sans Bengali", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F7F7F7;
+  --surface-tint: #FFF0E3;
+  --border-subtle: #EAEAEA;
+  --text-primary: #292929;
+  --text-secondary: #777777;
+  --shadow-card: 0 2px 10px rgba(41, 41, 41, 0.045);
+  --shadow-elevated: 0 10px 30px rgba(41, 41, 41, 0.1);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-canvas: #141414;
+  --surface-card: #1D1D1D;
+  --surface-muted: #242424;
+  --surface-tint: #2B1D12;
+  --border-subtle: #2E2E2E;
+  --text-primary: #F2F2F2;
+  --text-secondary: #A3A3A3;
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  html[lang="bn"] {
+    font-family: "SolaimanLipi", "Noto Sans Bengali", "Inter", system-ui, sans-serif;
+    font-size: 16px;
+  }
+
+  html[lang="bn"] body {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  html[lang="bn"] h1,
+  html[lang="bn"] h2,
+  html[lang="bn"] h3,
+  html[lang="bn"] h4,
+  html[lang="bn"] button,
+  html[lang="bn"] input,
+  html[lang="bn"] select,
+  html[lang="bn"] p,
+  html[lang="bn"] span,
+  html[lang="bn"] label {
+    line-height: 1.6;
+  }
+
+  html[lang="hi"] {
+    font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.app-card {
+  box-shadow: var(--shadow-card);
+}
+
+.app-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Smooth GPU-only button press */
+.btn-press {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Smooth rotating loader ring (transform only) */
+@keyframes ind-ring-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loader-ring-spin {
+  animation: ind-ring-spin 1.15s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* GPU-composited shimmer for skeletons */
+@keyframes ind-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-base {
+  position: relative;
+  overflow: hidden;
+  background-color: #EFEFEF;
+}
+
+.dark .skeleton-base {
+  background-color: #262626;
+}
+
+.skeleton-base::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: ind-shimmer 1.35s ease-in-out infinite;
+  will-change: transform;
+}
+
+.dark .skeleton-base::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+/* Horizontal scrollbar hide utility for mobile pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D9D9D9;
+  border-radius: 3px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #3A3A3A;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .loader-ring-spin {
+    animation: none !important;
+  }
+  .skeleton-base::after {
+    animation: none !important;
+    display: none;
+  }
+}

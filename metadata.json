@@ -1,0 +1,6 @@
+{
+  "name": "IND Train Tracking",
+  "description": "Indian Railway 3D tracking platform with interactive India map, Vande Bharat and Express 3D models, station boards, PNR enquiry, and multilingual support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
