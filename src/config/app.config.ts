@@ -1,10 +1,10 @@
 export const APP_CONFIG = {
   name: 'IND Train Tracking',
   shortName: 'IND Tracker',
-  version: '1.0.0-frontend-demo',
+  version: '1.0.0',
   tagline: 'Indian Railway 3D Tracking Platform',
-  demoMode: true,
-  apiBudgetLabel: '₹0 (Frontend Demo Phase)',
+  demoMode: false,
+  apiBudgetLabel: 'Live API Mode',
   assets: {
     appIcon: '/assets/aistudio/IND_Train_Tracking_App_Icon_74b15401.png',
     loadingIcon: '/assets/aistudio/Stylized_Orange_Train_Icon_0e5c9b5e.png',

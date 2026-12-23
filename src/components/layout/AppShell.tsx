@@ -244,32 +244,12 @@ export const AppShell: React.FC<AppShellProps> = ({ pathname, navigate, children
                     </button>
                   </div>
                   <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">
-                    {notifications.map((item) => {
-                      const localizedTitle =
-                        item.id === 'demo-1'
-                          ? t.notifications.demo1Title
-                          : item.id === 'demo-2'
-                            ? t.notifications.demo2Title
-                            : item.id === 'demo-3'
-                              ? t.notifications.demo3Title
-                              : item.titleKey;
-                      const localizedMsg =
-                        item.id === 'demo-1'
-                          ? t.notifications.demo1Body
-                          : item.id === 'demo-2'
-                            ? t.notifications.demo2Body
-                            : item.id === 'demo-3'
-                              ? t.notifications.demo3Body
-                              : item.message;
-                      const localizedTime =
-                        item.id === 'demo-1'
-                          ? t.notifications.justNow
-                          : item.id === 'demo-2'
-                            ? t.notifications.minsAgo
-                            : item.id === 'demo-3'
-                              ? t.notifications.today
-                              : item.timestamp;
-                      return (
+                    {notifications.length === 0 ? (
+                      <p className="py-6 text-center text-xs text-[#777777] dark:text-[#A3A3A3]">
+                        —
+                      </p>
+                    ) : (
+                      notifications.map((item) => (
                         <button
                           key={item.id}
                           type="button"
@@ -287,16 +267,16 @@ export const AppShell: React.FC<AppShellProps> = ({ pathname, navigate, children
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="font-semibold text-[#292929] dark:text-[#F2F2F2]">
-                              {localizedTitle}
+                              {item.titleKey}
                             </span>
-                            <span className="shrink-0 text-[11px] text-[#777777]">{localizedTime}</span>
+                            <span className="shrink-0 text-[11px] text-[#777777]">{item.timestamp}</span>
                           </div>
                           <p className="mt-1 text-xs leading-snug text-[#777777] dark:text-[#A3A3A3]">
-                            {localizedMsg}
+                            {item.message}
                           </p>
                         </button>
-                      );
-                    })}
+                      ))
+                    )}
                   </div>
                 </div>
               )}

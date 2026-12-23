@@ -129,8 +129,16 @@ export const StationBoardPage: React.FC<StationBoardPageProps> = ({
 
         {/* Station Live Board Panel */}
         <section className="app-card rounded-xl border border-[#EAEAEA] bg-white p-5 sm:p-6 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
-          {loading || !board ? (
+          {loading || refreshing ? (
             <StationBoardSkeleton />
+          ) : !board ? (
+            <div className="py-12 text-center">
+              <TrainFront className="mx-auto mb-2 h-8 w-8 text-[#777777]" />
+              <div className="text-xs font-semibold text-[#F07818]">{t.unavailableBadge}</div>
+              <p className="mt-1 text-sm text-[#777777] dark:text-[#A3A3A3]">
+                {t.station.noTrains}
+              </p>
+            </div>
           ) : (
             <>
               <div className="flex flex-col justify-between gap-4 border-b border-[#EAEAEA] pb-4 md:flex-row md:items-end dark:border-[#2E2E2E]">

@@ -306,8 +306,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
   en: {
     appName: 'IND Train Tracking',
     tagline: 'Indian Railway 3D Tracking Platform',
-    demoNotice: 'All train statuses, station boards, and PNR results shown here are simulated examples.',
-    demoBadge: 'DEMO DATA',
+    demoNotice: 'Railway data is fetched live on demand from connected APIs. Unavailable services are marked honestly.',
+    demoBadge: 'LIVE API',
     simulatedBadge: 'SIMULATED',
     estimatedBadge: 'ESTIMATED',
     liveReportedBadge: 'LIVE REPORTED',
@@ -617,8 +617,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
   bn: {
     appName: 'IND Train Tracking',
     tagline: 'ভারতীয় রেলওয়ে ৩ডি ট্র্যাকিং প্ল্যাটফর্ম',
-    demoNotice: 'এখানে দেখানো সমস্ত ট্রেনের অবস্থান, স্টেশন বোর্ড ও PNR ফলাফল সিমুলেটেড উদাহরণ।',
-    demoBadge: 'ডেমো ডেটা',
+    demoNotice: 'রেলওয়ে ডেটা সংযুক্ত API থেকে সরাসরি আনা হয়। অনুপলব্ধ সেবা স্পষ্টভাবে দেখানো হয়।',
+    demoBadge: 'লাইভ API',
     simulatedBadge: 'সিমুলেটেড',
     estimatedBadge: 'আনুমানিক',
     liveReportedBadge: 'লাইভ রিপোর্টেড',
@@ -928,8 +928,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
   hi: {
     appName: 'IND Train Tracking',
     tagline: 'भारतीय रेलवे 3D ट्रैकिंग प्लेटफ़ॉर्म',
-    demoNotice: 'यहाँ दिखाई गई सभी ट्रेन स्थिति, स्टेशन बोर्ड और PNR परिणाम सिमुलेटेड उदाहरण हैं।',
-    demoBadge: 'डेमो डेटा',
+    demoNotice: 'रेलवे डेटा कनेक्टेड API से सीधे प्राप्त होता है। अनुपलब्ध सेवाएं स्पष्ट रूप से दिखाई जाती हैं।',
+    demoBadge: 'लाइव API',
     simulatedBadge: 'सिमुलेटेड',
     estimatedBadge: 'अनुमानित',
     liveReportedBadge: 'लाइव रिपोर्टेड',

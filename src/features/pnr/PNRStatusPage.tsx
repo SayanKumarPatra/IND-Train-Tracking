@@ -28,7 +28,12 @@ export const PNRStatusPage: React.FC<PNRStatusPageProps> = ({ navigate }) => {
     setError(null);
     setLoading(true);
     const data = await pnrService.lookup(cleaned);
-    await new Promise((r) => setTimeout(r, 260));
+    if (!data) {
+      setResult(null);
+      setError(t.unavailableBadge + ' — Live PNR data is currently unavailable for this request.');
+      setLoading(false);
+      return;
+    }
     setResult(data);
     setLoading(false);
   };
@@ -118,19 +123,21 @@ export const PNRStatusPage: React.FC<PNRStatusPageProps> = ({ navigate }) => {
             </p>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#777777] dark:text-[#A3A3A3]">
-            <span>{t.pnr.sampleHint}</span>
-            {pnrService.samplePnrs.map((sample) => (
-              <button
-                key={sample}
-                type="button"
-                onClick={() => void performLookup(sample)}
-                className="btn-press min-h-[36px] rounded-lg border border-[#EAEAEA] bg-[#F7F7F7] px-3 py-1 font-mono tabular-nums text-[#292929] hover:border-[#F07818] hover:text-[#F07818] dark:border-[#3A3A3A] dark:bg-[#242424] dark:text-[#F2F2F2]"
-              >
-                {sample}
-              </button>
-            ))}
-          </div>
+          {pnrService.samplePnrs.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#777777] dark:text-[#A3A3A3]">
+              <span>{t.pnr.sampleHint}</span>
+              {pnrService.samplePnrs.map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  onClick={() => void performLookup(sample)}
+                  className="btn-press min-h-[36px] rounded-lg border border-[#EAEAEA] bg-[#F7F7F7] px-3 py-1 font-mono tabular-nums text-[#292929] hover:border-[#F07818] hover:text-[#F07818] dark:border-[#3A3A3A] dark:bg-[#242424] dark:text-[#F2F2F2]"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          )}
         </form>
 
         {/* Skeleton or PNR Result */}
@@ -140,13 +147,13 @@ export const PNRStatusPage: React.FC<PNRStatusPageProps> = ({ navigate }) => {
           result && (
             <section className="app-card rounded-xl border border-[#EAEAEA] bg-white p-5 sm:p-6 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
               <div className="mb-4 rounded-xl border border-[#F07818]/30 bg-[#FFF0E3] px-4 py-2.5 text-xs font-medium text-[#292929] dark:bg-[#2B1D12] dark:text-[#F2F2F2]">
-                {t.pnr.demoDisclaimer}
+                {result.disclaimer}
               </div>
 
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EAEAEA] pb-4 dark:border-[#2E2E2E]">
                 <div>
                   <div className="font-mono text-xs font-semibold tabular-nums text-[#F07818]">
-                    PNR {result.pnr} · {t.simulatedBadge}
+                    PNR {result.pnr} · {result.dataSource === 'LIVE_API' ? t.liveReportedBadge : t.unavailableBadge}
                   </div>
                   <h2 className="mt-1 text-lg font-bold text-[#292929] dark:text-[#F2F2F2]">
                     {result.trainNumber} — {result.trainName}

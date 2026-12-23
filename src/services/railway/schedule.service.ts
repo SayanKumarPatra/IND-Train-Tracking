@@ -1,5 +1,4 @@
 import { fetchBackendApi } from './api-client';
-import { mockRailwayProvider } from './railway-provider.mock';
 import type { TrainRouteStop } from '@/src/types/railway';
 
 interface ApiScheduleStop {
@@ -50,15 +49,14 @@ export function mapApiStopsToRoute(stops: ApiScheduleStop[]): TrainRouteStop[] {
 export const scheduleService = {
   getRoute: async (trainNumber: string): Promise<TrainRouteStop[]> => {
     const clean = trainNumber.trim();
-    if (/^\d{5}$/.test(clean)) {
-      const resp = await fetchBackendApi<ApiScheduleResponse>(
-        `/api/trains/${encodeURIComponent(clean)}/schedule?haltsOnly=true`,
-        { cacheTtlMs: 30 * 60 * 1000 }
-      );
-      if (resp?.success && resp.data && resp.data.stops.length > 0) {
-        return mapApiStopsToRoute(resp.data.stops);
-      }
+    if (!/^\d{5}$/.test(clean)) return [];
+    const resp = await fetchBackendApi<ApiScheduleResponse>(
+      `/api/trains/${encodeURIComponent(clean)}/schedule?haltsOnly=true`,
+      { cacheTtlMs: 30 * 60 * 1000 }
+    );
+    if (resp?.success && resp.data && resp.data.stops.length > 0) {
+      return mapApiStopsToRoute(resp.data.stops);
     }
-    return mockRailwayProvider.getTrainRoute(trainNumber);
+    return [];
   },
 };

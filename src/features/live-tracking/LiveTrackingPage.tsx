@@ -35,59 +35,56 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 }) => {
   const { t, preferences, isFavourite, toggleFavourite, addRecentTrain } = useApp();
 
-  const [statuses, setStatuses] = useState<LiveTrainStatus[]>([]);
+  const [catalog, setCatalog] = useState<Array<{ trainNumber: string; trainName: string }>>([]);
+  const [selectedTrain, setSelectedTrain] = useState<LiveTrainStatus | null>(null);
   const [selectedNumber, setSelectedNumber] = useState(initialTrainNumber || '22436');
   const [viewMode, setViewMode] = useState<MapDisplayMode>(
     initialView === 'map' || initialView === '3d' ? initialView : preferences.defaultMapView
   );
   const [cameraMode, setCameraMode] = useState<CameraMode>(preferences.defaultCameraMode);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [followTrain, setFollowTrain] = useState(true);
-  const [progress, setProgress] = useState(0.32);
+  const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadStatuses = useCallback(async (isInitial = false) => {
+  const statuses = useMemo(() => (selectedTrain ? [selectedTrain] : []), [selectedTrain]);
+
+  const loadStatuses = useCallback(async (isInitial = false, trainNum?: string) => {
+    const target = (trainNum ?? selectedNumber).trim();
     if (isInitial) setLoading(true);
     else setRefreshing(true);
-    const list = await trainService.getAllLiveStatuses();
-    setStatuses(list);
-    if (isInitial) {
-      const found =
-        list.find((s) => s.trainNumber === (initialTrainNumber || selectedNumber)) ?? list[0];
-      if (found) {
-        setSelectedNumber(found.trainNumber);
-        setProgress(found.progressPercent / 100);
-      }
-      setLoading(false);
-    } else {
-      await new Promise((r) => setTimeout(r, 320));
-      setRefreshing(false);
+
+    const [trainList, live] = await Promise.all([
+      trainService.search('', 'All'),
+      trainService.getLiveStatus(target),
+    ]);
+
+    setCatalog(trainList.map((tr) => ({ trainNumber: tr.number, trainName: tr.name })));
+    setSelectedTrain(live);
+    if (live) {
+      setProgress(Math.max(0, Math.min(1, live.progressPercent / 100)));
     }
-  }, [initialTrainNumber, selectedNumber]);
+    setLoading(false);
+    setRefreshing(false);
+  }, [selectedNumber]);
 
   useEffect(() => {
-    void loadStatuses(true);
+    void loadStatuses(true, initialTrainNumber || selectedNumber);
   }, []);
 
   useEffect(() => {
     if (initialTrainNumber && initialTrainNumber !== selectedNumber) {
       setSelectedNumber(initialTrainNumber);
-      const match = statuses.find((s) => s.trainNumber === initialTrainNumber);
-      if (match) setProgress(match.progressPercent / 100);
+      void loadStatuses(false, initialTrainNumber);
     }
-  }, [initialTrainNumber, statuses]);
+  }, [initialTrainNumber]);
 
   useEffect(() => {
     if (initialView === 'map' || initialView === '3d') {
       setViewMode(initialView);
     }
   }, [initialView]);
-
-  const selectedTrain = useMemo(
-    () => statuses.find((s) => s.trainNumber === selectedNumber) ?? statuses[0] ?? null,
-    [statuses, selectedNumber]
-  );
 
   useEffect(() => {
     if (viewMode !== 'map' || !isPlaying || !preferences.animationsEnabled) return;
@@ -102,20 +99,73 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
     return interpolateAlongRoute(selectedTrain.route, progress);
   }, [selectedTrain, progress]);
 
-  if (loading || !selectedTrain || !interpolated) return <TrackingSkeleton />;
+  if (loading) return <TrackingSkeleton />;
+
+  const handleSelectTrain = (num: string) => {
+    setSelectedNumber(num);
+    addRecentTrain(num);
+    navigate(`/live-tracking?train=${num}&view=${viewMode}`);
+    void loadStatuses(false, num);
+  };
+
+  if (!selectedTrain || !interpolated || selectedTrain.route.length < 2) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="text-xs font-semibold text-[#F07818]">{t.unavailableBadge}</div>
+            <h1 className="mt-1 text-2xl font-bold text-[#292929] sm:text-3xl dark:text-[#F2F2F2]">
+              {t.tracking.title}
+            </h1>
+            <p className="mt-1 text-sm text-[#777777] dark:text-[#A3A3A3]">
+              Live running telemetry is currently unavailable for train {selectedNumber}. Demo data has been removed.
+            </p>
+          </div>
+          <select
+            value={selectedNumber}
+            onChange={(e) => handleSelectTrain(e.target.value)}
+            aria-label={t.tracking.selectTrain}
+            className="min-h-[48px] max-w-full rounded-xl border border-[#EAEAEA] bg-white px-3.5 text-sm font-medium text-[#292929] focus:border-[#F07818] focus:outline-none dark:border-[#3A3A3A] dark:bg-[#1D1D1D] dark:text-[#F2F2F2]"
+          >
+            {catalog.map((s) => (
+              <option key={s.trainNumber} value={s.trainNumber}>
+                {s.trainNumber} — {s.trainName}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <section className="app-card rounded-xl border border-[#EAEAEA] bg-white p-6 text-center dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
+          <MapIcon className="mx-auto h-9 w-9 text-[#F07818]" />
+          <p className="mt-3 text-sm text-[#555555] dark:text-[#B5B5B5]">
+            No live running status returned by the connected railway API for this train right now.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void loadStatuses(false, selectedNumber)}
+              disabled={refreshing}
+              className="btn-press min-h-[44px] rounded-xl bg-[#F07818] px-5 text-sm font-semibold text-white hover:bg-[#D4650F] disabled:opacity-60"
+            >
+              {refreshing ? t.actions.refreshing : t.actions.refresh}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/train/${selectedNumber}/route`)}
+              className="btn-press min-h-[44px] rounded-xl border border-[#F07818] px-5 text-sm font-semibold text-[#F07818] hover:bg-[#FFF0E3] dark:hover:bg-[#2B1D12]"
+            >
+              {t.actions.viewRoute}
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   const saved = isFavourite(selectedTrain.trainNumber);
   const travelledKm = Math.round(selectedTrain.totalDistanceKm * progress);
   const remainingKm = Math.max(0, selectedTrain.totalDistanceKm - travelledKm);
   const progressPct = Math.round(progress * 100);
-
-  const handleSelectTrain = (num: string) => {
-    setSelectedNumber(num);
-    addRecentTrain(num);
-    const match = statuses.find((s) => s.trainNumber === num);
-    if (match) setProgress(match.progressPercent / 100);
-    navigate(`/live-tracking?train=${num}&view=${viewMode}`);
-  };
 
   // Shared train info & stepper content (used in Desktop Right Panel AND Mobile Bottom Sheet)
   const renderInfoPanelContent = () => (
@@ -128,7 +178,11 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           <span aria-hidden="true">·</span>
           <span>{selectedTrain.category}</span>
           <span aria-hidden="true">·</span>
-          <span>{t.simulatedBadge}</span>
+          <span>
+            {selectedTrain.positionConfidence === 'LIVE_REPORTED'
+              ? t.liveReportedBadge
+              : t.estimatedBadge}
+          </span>
         </div>
         <h2 className="mt-1 text-lg font-bold leading-snug text-[#292929] dark:text-[#F2F2F2]">
           {selectedTrain.trainName}
@@ -284,7 +338,10 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="text-xs font-semibold text-[#F07818]">
-              {t.tracking.dataStatus}: {t.simulatedBadge}
+              {t.tracking.dataStatus}:{' '}
+              {selectedTrain.positionConfidence === 'LIVE_REPORTED'
+                ? t.liveReportedBadge
+                : t.estimatedBadge}
             </div>
             <h1 className="mt-1 text-2xl font-bold text-[#292929] sm:text-3xl dark:text-[#F2F2F2]">
               {t.tracking.title}
@@ -301,7 +358,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
               aria-label={t.tracking.selectTrain}
               className="min-h-[48px] max-w-full rounded-xl border border-[#EAEAEA] bg-white px-3.5 text-sm font-medium text-[#292929] focus:border-[#F07818] focus:outline-none focus:ring-2 focus:ring-[#F07818]/20 dark:border-[#3A3A3A] dark:bg-[#1D1D1D] dark:text-[#F2F2F2]"
             >
-              {statuses.map((s) => (
+              {catalog.map((s) => (
                 <option key={s.trainNumber} value={s.trainNumber}>
                   {s.trainNumber} — {s.trainName}
                 </option>

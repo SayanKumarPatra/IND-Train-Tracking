@@ -19,31 +19,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   animationsEnabled: true,
 };
 
-const DEFAULT_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'demo-1',
-    titleKey: 'Demo Simulation Active',
-    message: 'Train 22436 Vande Bharat Express is shown in simulated playback mode between CNB and PRYJ.',
-    timestamp: 'Just now',
-    read: false,
-    trainNumber: '22436',
-  },
-  {
-    id: 'demo-2',
-    titleKey: 'Sample Delay Alert',
-    message: 'Train 12301 Howrah–New Delhi Rajdhani Express shows a simulated 18 min delay.',
-    timestamp: '12m ago',
-    read: false,
-    trainNumber: '12301',
-  },
-  {
-    id: 'demo-3',
-    titleKey: '3D Models Ready',
-    message: 'Procedural Express and Vande Bharat models are active. Drop licensed GLB files in public/models/ anytime.',
-    timestamp: 'Today',
-    read: true,
-  },
-];
+const DEFAULT_NOTIFICATIONS: AppNotification[] = [];
 
 interface AppContextValue {
   preferences: UserPreferences;
@@ -82,30 +58,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   const [favourites, setFavourites] = useState<string[]>(() =>
-    localStorageService.get<string[]>(APP_CONFIG.storageKeys.favourites, ['22436', '12301'])
+    localStorageService.get<string[]>(APP_CONFIG.storageKeys.favourites, [])
   );
 
   const [recentSearches, setRecentSearches] = useState<string[]>(() =>
-    localStorageService.get<string[]>(APP_CONFIG.storageKeys.recentSearches, [
-      '22436',
-      'Vande Bharat',
-      'Rajdhani',
-    ])
+    localStorageService.get<string[]>(APP_CONFIG.storageKeys.recentSearches, [])
   );
 
   const [recentTrains, setRecentTrains] = useState<string[]>(() =>
-    localStorageService.get<string[]>(APP_CONFIG.storageKeys.recentTrains, [
-      '22436',
-      '22301',
-      '12301',
-    ])
+    localStorageService.get<string[]>(APP_CONFIG.storageKeys.recentTrains, [])
   );
 
   const [notifications, setNotifications] = useState<AppNotification[]>(() =>
-    localStorageService.get<AppNotification[]>(
-      APP_CONFIG.storageKeys.notifications,
-      DEFAULT_NOTIFICATIONS
-    )
+    localStorageService
+      .get<AppNotification[]>(APP_CONFIG.storageKeys.notifications, DEFAULT_NOTIFICATIONS)
+      .filter((n) => !n.id.startsWith('demo-'))
   );
 
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(() =>
