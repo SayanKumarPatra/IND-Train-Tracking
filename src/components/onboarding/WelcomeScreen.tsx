@@ -134,7 +134,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onContinueAsGuest 
             <img
               src={APP_CONFIG.assets.loadingIcon}
               alt="IND Train Tracking"
-              className="h-full w-full scale-[1.52] object-contain pointer-events-none select-none"
+              className="h-full w-full scale-[1.88] object-contain pointer-events-none select-none"
               referrerPolicy="no-referrer"
             />
           </motion.div>

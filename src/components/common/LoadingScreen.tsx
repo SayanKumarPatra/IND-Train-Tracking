@@ -13,15 +13,15 @@ export const TrainRingLoader: React.FC<{ size?: number }> = ({ size = 104 }) => 
     role="status"
     aria-live="polite"
   >
-    {/* Static inner train cropped cleanly to exclude the baked-in outer ring */}
+    {/* Static centered orange train icon inside rotating outer SVG ring */}
     <div
-      className="flex items-center justify-center overflow-hidden rounded-full bg-white dark:bg-[#1D1D1D]"
-      style={{ width: size * 0.78, height: size * 0.78 }}
+      className="flex items-center justify-center overflow-hidden rounded-full bg-white"
+      style={{ width: size * 0.82, height: size * 0.82 }}
     >
       <img
         src={APP_CONFIG.assets.loadingIcon}
         alt="IND Train Tracking"
-        className="h-full w-full scale-[1.42] object-contain pointer-events-none select-none dark:brightness-110"
+        className="h-full w-full scale-[1.82] object-contain pointer-events-none select-none"
         referrerPolicy="no-referrer"
       />
     </div>

@@ -1,19 +1,30 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertTriangle,
+  ArrowLeftRight,
   ArrowRight,
+  Building2,
   CalendarClock,
-  Compass,
-  MapPin,
+  ChevronRight,
+  Clock,
+  Map as MapIcon,
+  Megaphone,
+  Route,
   Search,
-  Shuffle,
+  Star,
   Ticket,
   TrainFront,
+  X,
+  XCircle,
 } from 'lucide-react';
+import vandeBharatHeroImg from '@/src/assets/images/vande_bharat_hero_1798045869784.jpg';
+import expressThumbImg from '@/src/assets/images/indian_express_thumb_1798045870865.jpg';
 import { useApp } from '@/src/contexts/AppContext';
 import { trainService } from '@/src/services/railway/train.service';
 import type { LiveTrainStatus, TrainSummary } from '@/src/types/railway';
-import { TrainCard } from '@/src/components/trains/TrainCard';
-import { IndiaRailwayMap } from '@/src/components/maps/IndiaRailwayMap';
+import { IndiaRailNetworkBanner } from '@/src/components/maps/IndiaRailNetworkBanner';
+import { LiquidTabs } from '@/src/components/common/LiquidTabs';
 import { DashboardSkeleton } from '@/src/components/common/Skeletons';
 import { PWAInstallButton } from '@/src/components/common/PWAControls';
 
@@ -21,15 +32,18 @@ interface HomeDashboardPageProps {
   navigate: (to: string) => void;
 }
 
+type FeaturedCategory = 'express' | 'vande-bharat';
+
 export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }) => {
-  const { t, favourites, recentSearches, recentTrains, addRecentSearch, addRecentTrain } =
-    useApp();
+  const { t, favourites, recentTrains, addRecentSearch, addRecentTrain } = useApp();
 
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [allTrains, setAllTrains] = useState<TrainSummary[]>([]);
   const [liveStatuses, setLiveStatuses] = useState<LiveTrainStatus[]>([]);
   const [loading, setLoading] = useState(true);
+  const [featuredTab, setFeaturedTab] = useState<FeaturedCategory>('express');
+  const [showUpdatesModal, setShowUpdatesModal] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -46,6 +60,21 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
     };
   }, []);
 
+  useEffect(() => {
+    if (!showUpdatesModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowUpdatesModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showUpdatesModal]);
+
+  const statusMap = useMemo(() => {
+    const map: Record<string, LiveTrainStatus> = {};
+    for (const s of liveStatuses) map[s.trainNumber] = s;
+    return map;
+  }, [liveStatuses]);
+
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return allTrains.slice(0, 5);
@@ -61,26 +90,22 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
   }, [allTrains, query]);
 
   const vandeBharatTrains = useMemo(
-    () => allTrains.filter((tr) => tr.category === 'Vande Bharat').slice(0, 3),
+    () => allTrains.filter((tr) => tr.category === 'Vande Bharat'),
     [allTrains]
   );
 
   const expressTrains = useMemo(
     () =>
-      allTrains
-        .filter((tr) => tr.category === 'Rajdhani' || tr.category === 'Superfast' || tr.category === 'Express')
-        .slice(0, 3),
+      allTrains.filter(
+        (tr) =>
+          tr.category === 'Rajdhani' ||
+          tr.category === 'Superfast' ||
+          tr.category === 'Express'
+      ),
     [allTrains]
   );
 
-  const recentTrainObjects = useMemo(
-    () =>
-      recentTrains
-        .map((num) => allTrains.find((tr) => tr.number === num))
-        .filter((tr): tr is TrainSummary => Boolean(tr))
-        .slice(0, 3),
-    [allTrains, recentTrains]
-  );
+  const visibleFeatured = featuredTab === 'vande-bharat' ? vandeBharatTrains : expressTrains;
 
   const favouriteTrainObjects = useMemo(
     () =>
@@ -91,9 +116,13 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
     [allTrains, favourites]
   );
 
-  const primaryLiveStatus = useMemo(
-    () => liveStatuses.find((s) => s.trainNumber === '22436') ?? liveStatuses[0] ?? null,
-    [liveStatuses]
+  const recentTrainObjects = useMemo(
+    () =>
+      recentTrains
+        .map((num) => allTrains.find((tr) => tr.number === num))
+        .filter((tr): tr is TrainSummary => Boolean(tr))
+        .slice(0, 3),
+    [allTrains, recentTrains]
   );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -120,162 +149,229 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
 
   if (loading) return <DashboardSkeleton />;
 
-  const quickActions = [
-    { label: t.home.quickLiveStatus, icon: Compass, path: '/live-tracking' },
-    { label: t.home.quick3DMap, icon: MapPin, path: '/live-tracking?view=3d' },
-    { label: t.home.quickPnr, icon: Ticket, path: '/pnr' },
-    { label: t.home.quickStationBoard, icon: TrainFront, path: '/station' },
-    { label: t.home.quickBetween, icon: Shuffle, path: '/search?tab=between' },
-    { label: t.home.quickSchedule, icon: CalendarClock, path: '/train/22436/route' },
+  const quickServices = [
+    {
+      id: 'live-status',
+      label: t.home.qaLiveStatus,
+      icon: TrainFront,
+      onClick: () => navigate('/live-tracking'),
+    },
+    {
+      id: 'between',
+      label: t.home.qaBetweenStations,
+      icon: ArrowLeftRight,
+      onClick: () => navigate('/search?tab=between'),
+    },
+    {
+      id: 'schedule',
+      label: t.home.qaScheduleRoute,
+      icon: Route,
+      onClick: () => navigate('/train/22436/route'),
+    },
+    {
+      id: 'pnr',
+      label: t.home.qaPnr,
+      icon: Ticket,
+      onClick: () => navigate('/pnr'),
+    },
+    {
+      id: 'station',
+      label: t.home.qaStationBoard,
+      icon: Building2,
+      onClick: () => navigate('/station'),
+    },
+    {
+      id: 'updates',
+      label: t.home.qaUpdates,
+      icon: Megaphone,
+      onClick: () => {
+        const el = document.getElementById('railway-updates');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        else setShowUpdatesModal(true);
+      },
+    },
+    {
+      id: 'network',
+      label: t.home.qaRailNetwork,
+      icon: MapIcon,
+      onClick: () => navigate('/live-tracking?view=map'),
+    },
+    {
+      id: 'my-trains',
+      label: t.home.qaMyTrains,
+      icon: Star,
+      onClick: () => navigate('/favourites'),
+    },
+  ];
+
+  // Honest API-unavailable railway update cards (zero fabricated real-time counts)
+  const updateCards = [
+    {
+      id: 'cancelled',
+      label: t.home.cancelledTrains,
+      icon: XCircle,
+      iconWrap: 'bg-[#FEF2F2] text-[#DC2626] dark:bg-[#3A1E1E]',
+      cardBg: 'bg-[#FFF5F5] border-[#FADEDE] dark:bg-[#231919] dark:border-[#3D2727]',
+    },
+    {
+      id: 'diverted',
+      label: t.home.divertedTrains,
+      icon: AlertTriangle,
+      iconWrap: 'bg-[#FFF7E6] text-[#D97706] dark:bg-[#382914]',
+      cardBg: 'bg-[#FFFBF0] border-[#F6E4BE] dark:bg-[#231E15] dark:border-[#3D3321]',
+    },
+    {
+      id: 'rescheduled',
+      label: t.home.rescheduledTrains,
+      icon: CalendarClock,
+      iconWrap: 'bg-[#F0FDF4] text-[#16A34A] dark:bg-[#173021]',
+      cardBg: 'bg-[#F3FCF6] border-[#CFEAD8] dark:bg-[#18221B] dark:border-[#253B2C]',
+    },
   ];
 
   return (
-    <div className="space-y-8 sm:space-y-10">
-      {/* Hero Section with Search & India Map Preview */}
-      <section className="grid items-stretch gap-6 lg:grid-cols-12">
-        <div className="app-card flex flex-col justify-between rounded-xl border border-[#EAEAEA] bg-[#FFF0E3]/45 p-5 sm:p-8 lg:col-span-7 dark:border-[#2E2E2E] dark:bg-[#1E1915]">
-          <div>
-            <div className="text-xs font-semibold text-[#F07818]">
-              {t.tagline} · {t.demoBadge}
-            </div>
-            <h1 className="mt-2.5 text-2xl font-bold leading-tight tracking-tight text-[#292929] sm:text-4xl dark:text-[#F2F2F2]">
-              {t.home.heroTitle}
+    <div className="space-y-5 sm:space-y-7">
+      {/* ── 1. Compact Premium Hero Banner + Integrated Floating Search Bar ── */}
+      <section className="relative">
+        <div className="relative overflow-hidden rounded-[20px] border border-[#EAEAEA] bg-[#FFF8F1] dark:border-[#2E2E2E] dark:bg-[#1B1917]">
+          {/* Photorealistic Vande Bharat Express Background */}
+          <img
+            src={vandeBharatHeroImg}
+            alt="Vande Bharat Express"
+            className="h-[158px] w-full object-cover object-[78%_56%] sm:h-[210px] lg:h-[238px]"
+            loading="eager"
+          />
+
+          {/* Clean matte left fade so dark typography pops effortlessly */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFDF9] via-[#FFFDF9]/90 to-transparent sm:via-[#FFFDF9]/75 dark:from-[#161616] dark:via-[#161616]/88 dark:to-transparent"
+          />
+
+          {/* Signature top-right orange curve accent matching reference */}
+          <svg
+            viewBox="0 0 220 90"
+            className="pointer-events-none absolute top-0 right-0 h-14 w-36 sm:h-20 sm:w-56"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M28 0C92 8 158 34 220 78V0H28Z"
+              fill="#F07818"
+              fillOpacity="0.16"
+            />
+            <path
+              d="M84 0C132 10 180 28 220 56"
+              stroke="#F07818"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeOpacity="0.88"
+            />
+          </svg>
+
+          {/* Hero Copy */}
+          <div className="absolute inset-0 flex flex-col justify-center px-4 pb-6 sm:px-8 sm:pb-8 lg:px-10">
+            <h1 className="max-w-[230px] font-display text-[25px] font-extrabold leading-[1.1] tracking-tight text-[#292929] sm:max-w-md sm:text-[36px] lg:text-[42px] dark:text-[#F5F5F5]">
+              {t.home.heroHeadline}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#555555] sm:text-base dark:text-[#B5B5B5]">
-              {t.home.heroSubtitle}
+            <p className="mt-1.5 text-[13.5px] font-bold tracking-[0.01em] text-[#F07818] sm:mt-2 sm:text-[17px]">
+              {t.home.heroShortSub}
             </p>
+            <div className="mt-3 hidden sm:flex sm:items-center sm:gap-2">
+              <span className="inline-flex items-center rounded-full border border-[#F3D5BA] bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#F07818] dark:border-[#4A311C] dark:bg-[#241B14]">
+                {t.demoBadge}
+              </span>
+              <PWAInstallButton className="!min-h-[34px] !rounded-full !px-3.5 !text-xs" />
+            </div>
+          </div>
+        </div>
 
-            {/* Primary Search Form with Suggestions — Von Restorff primary focal CTA */}
-            <form onSubmit={handleSearchSubmit} className="relative mt-6">
-              <div className="flex flex-col gap-2.5 sm:flex-row">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#777777]" />
-                  <input
-                    type="text"
-                    value={query}
-                    onFocus={() => setShowSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t.home.searchPlaceholder}
-                    className="min-h-[48px] w-full rounded-xl border border-[#EAEAEA] bg-white py-3 pr-4 pl-10 text-sm text-[#292929] placeholder:text-[#777777] focus:border-[#F07818] focus:outline-none focus:ring-2 focus:ring-[#F07818]/20 dark:border-[#3A3A3A] dark:bg-[#141414] dark:text-[#F2F2F2]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="btn-press inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F07818] px-6 text-sm font-semibold text-white hover:bg-[#D4650F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] focus-visible:ring-offset-2"
-                >
-                  <span>{t.actions.search}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
+        {/* ── 2. Prominent Overlapping Pill Search Bar ── */}
+        <form
+          onSubmit={handleSearchSubmit}
+          className="relative z-20 mx-2 -mt-6 sm:mx-6 sm:-mt-7 lg:mx-auto lg:max-w-3xl"
+        >
+          <div className="flex items-center gap-2 rounded-full border border-[#EAEAEA] bg-white p-1.5 pl-4 shadow-[0_8px_24px_rgba(41,41,41,0.08)] transition-shadow focus-within:border-[#F07818] focus-within:ring-2 focus-within:ring-[#F07818]/20 dark:border-[#363636] dark:bg-[#1D1D1D] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+            <Search className="h-[18px] w-[18px] shrink-0 text-[#777777] dark:text-[#A3A3A3]" strokeWidth={2.1} />
+            <input
+              type="text"
+              value={query}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 160)}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.home.searchShortPlaceholder}
+              aria-label={t.home.searchShortPlaceholder}
+              className="min-h-[42px] w-full min-w-0 bg-transparent text-[14px] font-medium text-[#292929] placeholder:text-[#777777] focus:outline-none sm:min-h-[46px] sm:text-[15px] dark:text-[#F2F2F2] dark:placeholder:text-[#9E9E9E]"
+            />
+            <button
+              type="submit"
+              aria-label={t.actions.search}
+              className="btn-press inline-flex h-[42px] w-[58px] shrink-0 items-center justify-center rounded-full bg-[#F07818] text-white shadow-[0_4px_10px_rgba(240,120,24,0.28)] hover:bg-[#D9680E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] focus-visible:ring-offset-2 sm:h-[46px] sm:w-auto sm:gap-2 sm:px-6"
+            >
+              <Search className="h-[18px] w-[18px]" strokeWidth={2.3} />
+              <span className="hidden text-sm font-semibold sm:inline">{t.actions.search}</span>
+            </button>
+          </div>
 
-              {showSuggestions && suggestions.length > 0 && (
-                <div className="app-elevated absolute right-0 left-0 z-30 mt-2 rounded-xl border border-[#EAEAEA] bg-white p-1.5 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
-                  {suggestions.map((item) => (
-                    <button
-                      key={item.number}
-                      type="button"
-                      onMouseDown={() => {
-                        addRecentSearch(item.number);
-                        openDetails(item.number);
-                      }}
-                      className="btn-press flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-[#FFF0E3] dark:hover:bg-[#2B1D12]"
-                    >
-                      <div className="min-w-0 truncate">
-                        <span className="font-mono font-semibold tabular-nums text-[#F07818]">
-                          {item.number}
-                        </span>
-                        <span className="mx-2 text-[#777777]">·</span>
-                        <span className="text-[#292929] dark:text-[#F2F2F2]">{item.name}</span>
-                      </div>
-                      <span className="shrink-0 font-mono text-xs text-[#777777] dark:text-[#A3A3A3]">
-                        {item.sourceCode} → {item.destinationCode}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </form>
-
-            {recentSearches.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-[#777777] dark:text-[#A3A3A3]">{t.home.recentSearches}:</span>
-                {recentSearches.slice(0, 4).map((item) => (
+          {/* Search Suggestions Dropdown */}
+          <AnimatePresence>
+            {showSuggestions && suggestions.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className="app-elevated absolute right-0 left-0 z-30 mt-2 rounded-2xl border border-[#EAEAEA] bg-white p-1.5 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]"
+              >
+                {suggestions.map((item) => (
                   <button
-                    key={item}
+                    key={item.number}
                     type="button"
-                    onClick={() => navigate(`/search?q=${encodeURIComponent(item)}`)}
-                    className="btn-press rounded-lg border border-[#EAEAEA] bg-white px-3 py-1.5 font-medium text-[#292929] hover:border-[#F07818] hover:text-[#F07818] dark:border-[#3A3A3A] dark:bg-[#141414] dark:text-[#F2F2F2]"
+                    onMouseDown={() => {
+                      addRecentSearch(item.number);
+                      openDetails(item.number);
+                    }}
+                    className="btn-press flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-[#FFF0E3] dark:hover:bg-[#2B1D12]"
                   >
-                    {item}
+                    <div className="min-w-0 truncate">
+                      <span className="font-mono font-semibold tabular-nums text-[#F07818]">
+                        {item.number}
+                      </span>
+                      <span className="mx-2 text-[#EAEAEA] dark:text-[#444]">|</span>
+                      <span className="font-medium text-[#292929] dark:text-[#F2F2F2]">
+                        {item.name}
+                      </span>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[#777777] dark:text-[#A3A3A3]">
+                      {item.sourceCode}
+                      <ArrowRight className="h-3 w-3" />
+                      {item.destinationCode}
+                    </span>
                   </button>
                 ))}
-              </div>
+              </motion.div>
             )}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#EAEAEA] pt-4 dark:border-[#2E2E2E]">
-            <button
-              type="button"
-              onClick={() => navigate('/live-tracking?train=22436&view=3d')}
-              className="btn-press inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#F07818] bg-white px-5 text-sm font-semibold text-[#F07818] hover:bg-[#FFF0E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] dark:bg-[#141414] dark:hover:bg-[#2B1D12]"
-            >
-              <Compass className="h-4 w-4" />
-              <span>{t.actions.open3DTracking}</span>
-            </button>
-            <PWAInstallButton />
-          </div>
-        </div>
-
-        {/* Right Preview Card: India Railway Network Map */}
-        <div className="app-card flex flex-col rounded-xl border border-[#EAEAEA] bg-white p-4 lg:col-span-5 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-[#292929] dark:text-[#F2F2F2]">
-                {t.home.indiaMapPreview}
-              </h2>
-              <p className="text-xs text-[#777777] dark:text-[#A3A3A3]">
-                {allTrains.length} {t.home.demoRoutesLabel} · {t.simulatedBadge}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate('/live-tracking?view=map')}
-              className="shrink-0 text-xs font-semibold text-[#F07818] hover:underline"
-            >
-              {t.nav.liveTracking} →
-            </button>
-          </div>
-          {primaryLiveStatus && (
-            <IndiaRailwayMap
-              selectedTrain={primaryLiveStatus}
-              allTrains={liveStatuses}
-              onSelectTrain={(num) => navigate(`/live-tracking?train=${num}&view=map`)}
-              cameraMode="top"
-              compact
-            />
-          )}
-        </div>
+          </AnimatePresence>
+        </form>
       </section>
 
-      {/* Quick Actions Grid */}
-      <section>
-        <h2 className="mb-4 text-lg font-semibold text-[#292929] dark:text-[#F2F2F2]">
-          {t.home.quickActionsTitle}
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
+      {/* ── 3. Quick Access Features — 4-Column Grid (8 Services) ── */}
+      <section aria-label={t.home.quickActionsTitle}>
+        <div className="grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
+          {quickServices.map((service) => {
+            const Icon = service.icon;
             return (
               <button
-                key={action.path}
+                key={service.id}
                 type="button"
-                onClick={() => navigate(action.path)}
-                className="app-card btn-press flex min-h-[100px] flex-col items-start justify-between rounded-xl border border-[#EAEAEA] bg-white p-4 text-left hover:border-[#F07818] hover:bg-[#FFF0E3]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] dark:border-[#2E2E2E] dark:bg-[#1D1D1D] dark:hover:bg-[#2B1D12]/60"
+                onClick={service.onClick}
+                className="app-card btn-press group flex min-h-[92px] min-w-0 flex-col items-center justify-center rounded-[14px] border border-[#EAEAEA] bg-white px-1.5 py-2.5 text-center transition-colors hover:border-[#F07818] hover:bg-[#FFF9F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] sm:min-h-[108px] sm:px-3 sm:py-3.5 dark:border-[#2E2E2E] dark:bg-[#1D1D1D] dark:hover:border-[#F07818] dark:hover:bg-[#261E17]"
               >
-                <Icon className="h-5 w-5 text-[#F07818]" />
-                <span className="mt-3 text-xs font-semibold leading-snug text-[#292929] dark:text-[#F2F2F2]">
-                  {action.label}
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0E3] text-[#F07818] transition-transform duration-150 group-hover:scale-105 sm:h-11 sm:w-11 dark:bg-[#2E2014]">
+                  <Icon className="h-[22px] w-[22px] sm:h-6 sm:w-6" strokeWidth={1.95} />
+                </div>
+                <span className="mt-2 line-clamp-2 text-[10.5px] font-semibold leading-[1.24] text-[#292929] sm:text-[12px] dark:text-[#EFEFEF]">
+                  {service.label}
                 </span>
               </button>
             );
@@ -283,122 +379,233 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
         </div>
       </section>
 
-      {/* Featured Vande Bharat Trains */}
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-[#292929] dark:text-[#F2F2F2]">
-            {t.home.featuredVandeBharat}
-          </h2>
-          <button
-            type="button"
-            onClick={() => navigate('/search?category=Vande%20Bharat')}
-            className="shrink-0 text-xs font-semibold text-[#F07818] hover:underline"
-          >
-            {t.actions.viewDetails} →
-          </button>
+      {/* ── 4 & 5. India Rail Network Banner + Today's Railway Updates (balanced on desktop) ── */}
+      <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-7">
+          <IndiaRailNetworkBanner onOpenMap={() => navigate('/live-tracking?view=map')} />
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {vandeBharatTrains.map((train) => (
-            <TrainCard
-              key={train.number}
-              train={train}
-              onOpenDetails={openDetails}
-              onOpenTracking={openTracking}
-            />
-          ))}
-        </div>
-      </section>
 
-      {/* Featured Express Trains */}
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-[#292929] dark:text-[#F2F2F2]">
-            {t.home.featuredExpress}
-          </h2>
-          <button
-            type="button"
-            onClick={() => navigate('/search?category=Superfast')}
-            className="shrink-0 text-xs font-semibold text-[#F07818] hover:underline"
-          >
-            {t.actions.viewDetails} →
-          </button>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {expressTrains.map((train) => (
-            <TrainCard
-              key={train.number}
-              train={train}
-              onOpenDetails={openDetails}
-              onOpenTracking={openTracking}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Recently Viewed & Favourites */}
-      {(favouriteTrainObjects.length > 0 || recentTrainObjects.length > 0) && (
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#292929] dark:text-[#F2F2F2]">
-                {t.home.favouriteTrains}
+        {/* Today's Railway Updates — Honest API-Unavailable State (ZERO fabricated counts) */}
+        <section
+          id="railway-updates"
+          className="app-card flex flex-col justify-between rounded-[18px] border border-[#EAEAEA] bg-white p-4 sm:p-5 lg:col-span-5 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <TrainFront className="h-5 w-5 shrink-0 text-[#F07818]" strokeWidth={2} />
+              <h2 className="truncate font-display text-[15.5px] font-bold text-[#292929] sm:text-[17px] dark:text-[#F5F5F5]">
+                {t.home.updatesTitle}
               </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowUpdatesModal(true)}
+              className="btn-press inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#F07818] hover:bg-[#FFF0E3] dark:hover:bg-[#2B1D12]"
+            >
+              <span>{t.home.viewAll}</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+            </button>
+          </div>
+
+          <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-2.5">
+            {updateCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => setShowUpdatesModal(true)}
+                  className={`btn-press flex min-w-0 flex-col items-center justify-between rounded-[13px] border px-2 py-3 text-center transition-colors hover:border-[#F07818]/60 sm:px-2.5 ${card.cardBg}`}
+                >
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${card.iconWrap}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                  </div>
+                  <span className="mt-2 line-clamp-2 text-[10.5px] font-semibold leading-tight text-[#292929] sm:text-[11.5px] dark:text-[#EAEAEA]">
+                    {card.label}
+                  </span>
+                  <span className="mt-1.5 font-mono text-[11px] font-semibold tracking-wide text-[#777777] dark:text-[#A3A3A3]">
+                    —
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EAEAEA] pt-2.5 text-[11px] text-[#777777] dark:border-[#2E2E2E] dark:text-[#A3A3A3]">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-[#F07818]" strokeWidth={2} />
+              <span>{t.home.updatesUnavailableTitle}</span>
+            </span>
+            <span className="shrink-0 rounded-md bg-[#F7F7F7] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#777777] dark:bg-[#2A2A2A] dark:text-[#B5B5B5]">
+              {t.unavailableBadge}
+            </span>
+          </div>
+        </section>
+      </div>
+
+      {/* ── 6. Featured Trains (Express / Vande Bharat Liquid Tabs) ── */}
+      <section>
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <TrainFront className="h-5 w-5 text-[#F07818]" strokeWidth={2} />
+            <h2 className="font-display text-[17px] font-bold text-[#292929] sm:text-[19px] dark:text-[#F5F5F5]">
+              {t.home.featuredTitle}
+            </h2>
+          </div>
+
+          <LiquidTabs<FeaturedCategory>
+            id="home-featured-trains"
+            size="sm"
+            value={featuredTab}
+            onChange={setFeaturedTab}
+            options={[
+              { value: 'express', label: t.home.tabExpress },
+              { value: 'vande-bharat', label: t.home.tabVandeBharat },
+            ]}
+          />
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {visibleFeatured.map((train) => {
+            const st = statusMap[train.number];
+            const thumbSrc =
+              featuredTab === 'vande-bharat' || train.modelType === 'vande-bharat'
+                ? vandeBharatHeroImg
+                : expressThumbImg;
+            const isDelayed = st && st.delayMinutes > 0;
+            const badgeText =
+              st && (st.statusCode === 'ESTIMATED' || st.positionConfidence === 'ESTIMATED')
+                ? t.estimatedBadge
+                : t.demoBadge;
+
+            return (
+              <button
+                key={train.number}
+                type="button"
+                onClick={() => openDetails(train.number)}
+                className="app-card btn-press group flex w-full items-center gap-3 rounded-[16px] border border-[#EAEAEA] bg-white p-2.5 text-left transition-colors hover:border-[#F07818] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] sm:p-3 dark:border-[#2E2E2E] dark:bg-[#1D1D1D] dark:hover:border-[#F07818]"
+              >
+                {/* Train Thumbnail */}
+                <div className="h-[64px] w-[86px] shrink-0 overflow-hidden rounded-[11px] bg-[#F7F7F7] sm:h-[70px] sm:w-[96px] dark:bg-[#262626]">
+                  <img
+                    src={thumbSrc}
+                    alt={train.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+
+                {/* Train Details */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#F07818] px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-white">
+                      {train.number}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center rounded-md bg-[#FFF0E3] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#C95C06] dark:bg-[#2E2014] dark:text-[#FFA95C]">
+                      {badgeText}
+                    </span>
+                  </div>
+                  <div className="mt-1 truncate text-[13.5px] font-bold text-[#292929] sm:text-[14.5px] dark:text-[#F2F2F2]">
+                    {train.name}
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-medium text-[#777777] dark:text-[#A3A3A3]">
+                    <span className="font-mono font-semibold text-[#292929] dark:text-[#D9D9D9]">
+                      {train.sourceCode}
+                    </span>
+                    <ArrowRight className="h-3 w-3 shrink-0 text-[#F07818]" strokeWidth={2.2} />
+                    <span className="font-mono font-semibold text-[#292929] dark:text-[#D9D9D9]">
+                      {train.destinationCode}
+                    </span>
+                    {isDelayed && (
+                      <span className="ml-auto shrink-0 font-mono text-[10.5px] font-semibold text-[#DC2626]">
+                        +{st.delayMinutes}m
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-[#777777] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#F07818]"
+                  strokeWidth={2.2}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── 7. Compact Saved & Recently Viewed Strip (preserves existing home features) ── */}
+      {(favouriteTrainObjects.length > 0 || recentTrainObjects.length > 0) && (
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="app-card rounded-[16px] border border-[#EAEAEA] bg-white p-4 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#292929] dark:text-[#F2F2F2]">
+                <Star className="h-4 w-4 text-[#F07818]" strokeWidth={2} />
+                <span>{t.home.favouriteTrains}</span>
+              </h3>
               <button
                 type="button"
                 onClick={() => navigate('/favourites')}
-                className="text-xs font-semibold text-[#F07818] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#F07818] hover:underline"
               >
-                {t.nav.myTrains} →
+                <span>{t.nav.myTrains}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {favouriteTrainObjects.map((tr) => (
                 <button
                   key={tr.number}
                   type="button"
-                  onClick={() => openDetails(tr.number)}
-                  className="app-card btn-press flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border border-[#EAEAEA] bg-white p-3.5 text-left hover:border-[#F07818] dark:border-[#2E2E2E] dark:bg-[#1D1D1D]"
+                  onClick={() => openTracking(tr.number)}
+                  className="btn-press flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-[#EAEAEA] bg-[#F7F7F7]/65 px-3 py-2 text-left hover:border-[#F07818] hover:bg-[#FFF0E3]/50 dark:border-[#2E2E2E] dark:bg-[#242424]"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-xs font-semibold tabular-nums text-[#F07818]">
-                      {tr.number} · {tr.category}
+                    <div className="font-mono text-[11px] font-bold tabular-nums text-[#F07818]">
+                      {tr.number}
                     </div>
-                    <div className="truncate text-sm font-medium text-[#292929] dark:text-[#F2F2F2]">
+                    <div className="truncate text-xs font-semibold text-[#292929] dark:text-[#F2F2F2]">
                       {tr.name}
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-xs text-[#777777] dark:text-[#A3A3A3]">
-                    {tr.sourceCode} → {tr.destinationCode}
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#F07818]">
+                    {t.actions.liveTrack}
+                    <ChevronRight className="h-3.5 w-3.5" />
                   </span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#292929] dark:text-[#F2F2F2]">
-                {t.home.recentlyViewed}
-              </h2>
+          <div className="app-card rounded-[16px] border border-[#EAEAEA] bg-white p-4 dark:border-[#2E2E2E] dark:bg-[#1D1D1D]">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#292929] dark:text-[#F2F2F2]">
+                <Clock className="h-4 w-4 text-[#F07818]" strokeWidth={2} />
+                <span>{t.home.recentlyViewed}</span>
+              </h3>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {recentTrainObjects.map((tr) => (
                 <button
                   key={tr.number}
                   type="button"
-                  onClick={() => openTracking(tr.number)}
-                  className="app-card btn-press flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl border border-[#EAEAEA] bg-white p-3.5 text-left hover:border-[#F07818] dark:border-[#2E2E2E] dark:bg-[#1D1D1D]"
+                  onClick={() => openDetails(tr.number)}
+                  className="btn-press flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-[#EAEAEA] bg-[#F7F7F7]/65 px-3 py-2 text-left hover:border-[#F07818] hover:bg-[#FFF0E3]/50 dark:border-[#2E2E2E] dark:bg-[#242424]"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-xs font-semibold tabular-nums text-[#F07818]">
-                      {tr.number} · {tr.duration}
+                    <div className="font-mono text-[11px] font-bold tabular-nums text-[#F07818]">
+                      {tr.number}
                     </div>
-                    <div className="truncate text-sm font-medium text-[#292929] dark:text-[#F2F2F2]">
+                    <div className="truncate text-xs font-semibold text-[#292929] dark:text-[#F2F2F2]">
                       {tr.name}
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-[#F07818]">
-                    {t.actions.liveTrack} →
+                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-[#777777] dark:text-[#A3A3A3]">
+                    {tr.sourceCode}
+                    <ArrowRight className="h-3 w-3" />
+                    {tr.destinationCode}
                   </span>
                 </button>
               ))}
@@ -407,32 +614,60 @@ export const HomeDashboardPage: React.FC<HomeDashboardPageProps> = ({ navigate }
         </section>
       )}
 
-      {/* Platform Info Cards */}
-      <section className="app-card rounded-xl border border-[#EAEAEA] bg-[#F7F7F7] p-6 dark:border-[#2E2E2E] dark:bg-[#191919]">
-        <h2 className="text-base font-semibold text-[#292929] dark:text-[#F2F2F2]">
-          {t.home.infoTitle}
-        </h2>
-        <div className="mt-4 grid gap-6 md:grid-cols-3">
-          <div>
-            <h3 className="text-sm font-semibold text-[#F07818]">{t.home.infoSimulatedTitle}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#555555] dark:text-[#A3A3A3]">
-              {t.home.infoSimulatedBody}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[#F07818]">{t.home.infoGuestTitle}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#555555] dark:text-[#A3A3A3]">
-              {t.home.infoGuestBody}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-[#F07818]">{t.home.info3DTitle}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#555555] dark:text-[#A3A3A3]">
-              {t.home.info3DBody}
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Railway Updates Info Modal (honest API unavailable notice) */}
+      <AnimatePresence>
+        {showUpdatesModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowUpdatesModal(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="updates-modal-title"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="app-elevated w-full max-w-md rounded-t-3xl border border-[#EAEAEA] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl dark:border-[#2E2E2E] dark:bg-[#1D1D1D]"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Megaphone className="h-5 w-5 text-[#F07818]" />
+                  <h3
+                    id="updates-modal-title"
+                    className="text-base font-bold text-[#292929] dark:text-[#F5F5F5]"
+                  >
+                    {t.home.updatesUnavailableTitle}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowUpdatesModal(false)}
+                  aria-label={t.actions.close}
+                  className="btn-press inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#777777] hover:bg-[#F7F7F7] dark:hover:bg-[#2A2A2A]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#555555] dark:text-[#B5B5B5]">
+                {t.home.updatesUnavailableBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowUpdatesModal(false)}
+                className="btn-press mt-5 min-h-[48px] w-full rounded-[12px] bg-[#F07818] text-sm font-semibold text-white hover:bg-[#D9680E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818]"
+              >
+                {t.actions.close}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

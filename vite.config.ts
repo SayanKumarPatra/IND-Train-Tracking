@@ -14,7 +14,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'assets/aistudio/IND_Train_Tracking_App_Icon_74b15401.png',
-          'assets/aistudio/Orange_Train_Loading_Icon_3a6e9586.png',
+          'assets/aistudio/Stylized_Orange_Train_Icon_0e5c9b5e.png',
           'icons/maskable-icon.svg',
           'offline.html',
         ],

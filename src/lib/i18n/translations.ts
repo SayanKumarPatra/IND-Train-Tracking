@@ -91,6 +91,33 @@ export interface TranslationDictionary {
     info3DBody: string;
     stopsLabel: string;
     demoRoutesLabel: string;
+    headerSubtitle: string;
+    heroHeadline: string;
+    heroShortSub: string;
+    searchShortPlaceholder: string;
+    qaLiveStatus: string;
+    qaBetweenStations: string;
+    qaScheduleRoute: string;
+    qaPnr: string;
+    qaStationBoard: string;
+    qaUpdates: string;
+    qaRailNetwork: string;
+    qaMyTrains: string;
+    networkTitleTop: string;
+    networkTitleAccent: string;
+    networkDesc: string;
+    openLiveMap: string;
+    updatesTitle: string;
+    viewAll: string;
+    cancelledTrains: string;
+    divertedTrains: string;
+    rescheduledTrains: string;
+    updatesUnavailableTitle: string;
+    updatesUnavailableBody: string;
+    featuredTitle: string;
+    tabExpress: string;
+    tabVandeBharat: string;
+    menuTitle: string;
   };
   tracking: {
     title: string;
@@ -371,6 +398,34 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         'Built with procedural Indian Express and Vande Bharat 3D assemblies ready to load external GLB files from public/models/.',
       stopsLabel: 'stops',
       demoRoutesLabel: 'demo routes',
+      headerSubtitle: 'Indian Railways Information',
+      heroHeadline: 'Track Your Train',
+      heroShortSub: 'Live • Route • Schedule',
+      searchShortPlaceholder: 'Search Train Number or Name',
+      qaLiveStatus: 'Live Train Status',
+      qaBetweenStations: 'Trains Between Stations',
+      qaScheduleRoute: 'Train Schedule & Route',
+      qaPnr: 'PNR Status',
+      qaStationBoard: 'Station Live Board',
+      qaUpdates: 'Railway Updates',
+      qaRailNetwork: 'India Rail Network',
+      qaMyTrains: 'My Trains',
+      networkTitleTop: "Explore India's",
+      networkTitleAccent: 'Rail Network',
+      networkDesc: 'View routes, key stations and track trains on an interactive map.',
+      openLiveMap: 'Open Live Map',
+      updatesTitle: "Today's Railway Updates",
+      viewAll: 'View All',
+      cancelledTrains: 'Cancelled Trains',
+      divertedTrains: 'Diverted Trains',
+      rescheduledTrains: 'Rescheduled Trains',
+      updatesUnavailableTitle: 'Live railway updates unavailable',
+      updatesUnavailableBody:
+        'No live Indian Railways feed is connected in this frontend demo phase. Cancelled, diverted, and rescheduled counts are intentionally left blank instead of showing fabricated data.',
+      featuredTitle: 'Featured Trains',
+      tabExpress: 'Express',
+      tabVandeBharat: 'Vande Bharat',
+      menuTitle: 'Navigation',
     },
     tracking: {
       title: 'Live Train Tracking',
@@ -654,6 +709,34 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         'এক্সপ্রেস ও বন্দে ভারত ট্রেনের প্রসিডিউরাল ৩ডি মডেল রয়েছে; পরে public/models/ থেকে GLB ফাইল লোড করা যাবে।',
       stopsLabel: 'স্টপ',
       demoRoutesLabel: 'ডেমো রুট',
+      headerSubtitle: 'ভারতীয় রেলওয়ে তথ্য',
+      heroHeadline: 'ট্রেন ট্র্যাক করুন',
+      heroShortSub: 'লাইভ • রুট • সময়সূচি',
+      searchShortPlaceholder: 'ট্রেন নম্বর বা নাম খুঁজুন',
+      qaLiveStatus: 'লাইভ ট্রেন স্ট্যাটাস',
+      qaBetweenStations: 'স্টেশন থেকে স্টেশন',
+      qaScheduleRoute: 'সময়সূচি ও রুট',
+      qaPnr: 'PNR স্ট্যাটাস',
+      qaStationBoard: 'স্টেশন বোর্ড',
+      qaUpdates: 'রেলওয়ে আপডেট',
+      qaRailNetwork: 'ইন্ডিয়া রেল নেটওয়ার্ক',
+      qaMyTrains: 'আমার ট্রেন',
+      networkTitleTop: 'দেখুন ভারতের',
+      networkTitleAccent: 'রেল নেটওয়ার্ক',
+      networkDesc: 'ইন্টারেক্টিভ ম্যাপে রুট, প্রধান স্টেশন ও ট্রেন ট্র্যাক করুন।',
+      openLiveMap: 'লাইভ ম্যাপ খুলুন',
+      updatesTitle: 'আজকের রেলওয়ে আপডেট',
+      viewAll: 'সব দেখুন',
+      cancelledTrains: 'বাতিল ট্রেন',
+      divertedTrains: 'রুট পরিবর্তন',
+      rescheduledTrains: 'সময় পরিবর্তন',
+      updatesUnavailableTitle: 'লাইভ রেলওয়ে আপডেট অনুপলব্ধ',
+      updatesUnavailableBody:
+        'এই ফ্রন্টএন্ড ডেমো পর্যায়ে কোনো লাইভ রেলওয়ে API সংযুক্ত নেই। ভুয়া সংখ্যা না দেখিয়ে বাতিল, রুট পরিবর্তন ও সময় পরিবর্তনের তথ্য অনুপলব্ধ রাখা হয়েছে।',
+      featuredTitle: 'জনপ্রিয় ট্রেনসমূহ',
+      tabExpress: 'এক্সপ্রেস',
+      tabVandeBharat: 'বন্দে ভারত',
+      menuTitle: 'মেনু',
     },
     tracking: {
       title: 'লাইভ ট্রেন ট্র্যাকিং',
@@ -937,6 +1020,34 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         'भारतीय एक्सप्रेस और वंदे भारत ट्रेनों के प्रोसीजरल 3D मॉडल शामिल हैं; भविष्य में public/models/ से GLB लोड किए जा सकते हैं।',
       stopsLabel: 'स्टॉप',
       demoRoutesLabel: 'डेमो रूट',
+      headerSubtitle: 'भारतीय रेलवे जानकारी',
+      heroHeadline: 'अपनी ट्रेन ट्रैक करें',
+      heroShortSub: 'लाइव • रूट • समय-सारणी',
+      searchShortPlaceholder: 'ट्रेन नंबर या नाम खोजें',
+      qaLiveStatus: 'लाइव ट्रेन स्थिति',
+      qaBetweenStations: 'स्टेशनों के बीच ट्रेनें',
+      qaScheduleRoute: 'समय-सारणी व रूट',
+      qaPnr: 'PNR स्थिति',
+      qaStationBoard: 'स्टेशन लाइव बोर्ड',
+      qaUpdates: 'रेलवे अपडेट',
+      qaRailNetwork: 'इंडिया रेल नेटवर्क',
+      qaMyTrains: 'मेरी ट्रेनें',
+      networkTitleTop: 'देखें भारत का',
+      networkTitleAccent: 'रेल नेटवर्क',
+      networkDesc: 'इंटरैक्टिव मैप पर रूट, प्रमुख स्टेशन और ट्रेनें देखें।',
+      openLiveMap: 'लाइव मैप खोलें',
+      updatesTitle: 'आज के रेलवे अपडेट',
+      viewAll: 'सभी देखें',
+      cancelledTrains: 'रद्द ट्रेनें',
+      divertedTrains: 'डायवर्ट ट्रेनें',
+      rescheduledTrains: 'पुनर्निर्धारित',
+      updatesUnavailableTitle: 'लाइव रेलवे अपडेट अनुपलब्ध',
+      updatesUnavailableBody:
+        'इस फ्रंटएंड डेमो चरण में कोई लाइव रेलवे API जुड़ा नहीं है। गलत आँकड़े दिखाने के बजाय रद्द, डायवर्ट और पुनर्निर्धारित ट्रेनों की संख्या अनुपलब्ध रखी गई है।',
+      featuredTitle: 'प्रमुख ट्रेनें',
+      tabExpress: 'एक्सप्रेस',
+      tabVandeBharat: 'वंदे भारत',
+      menuTitle: 'मेनू',
     },
     tracking: {
       title: 'लाइव ट्रेन ट्रैकिंग',
