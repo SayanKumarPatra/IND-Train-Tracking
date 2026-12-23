@@ -1,0 +1,85 @@
+// ==============================================================================
+// PROPOSED FIRESTORE SECURITY RULES — FOR REVIEW ONLY (NOT PUBLISHED!)
+// Project: IND-Train-Tracking (ind-train-tracking)
+//
+// Do NOT rename to firestore.rules or publish until you have compared this
+// against your currently published rules in Firebase Console and approved it.
+// ==============================================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Unified user root document (profile & non-sensitive app preferences)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'isAnonymous',
+          'displayName',
+          'preferences',
+          'updatedAtIso'
+        ]);
+      allow delete: if isOwner(uid);
+
+      // Saved / favourite trains keyed by 5-digit Indian Railways train number
+      match /saved_trains/{trainNumber} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && trainNumber.matches('^[0-9]{5}$')
+          && request.resource.data.trainNumber == trainNumber
+          && request.resource.data.keys().hasOnly([
+            'trainNumber',
+            'label',
+            'addedAtIso'
+          ]);
+        allow delete: if isOwner(uid);
+      }
+
+      // Saved stations keyed by uppercase station code (1-6 alphanumeric chars)
+      match /saved_stations/{stationCode} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && stationCode.matches('^[A-Z0-9]{1,6}$')
+          && request.resource.data.stationCode == stationCode
+          && request.resource.data.keys().hasOnly([
+            'stationCode',
+            'label',
+            'addedAtIso'
+          ]);
+        allow delete: if isOwner(uid);
+      }
+
+      // User settings (e.g., notifications — NO PNR or API keys permitted)
+      match /settings/{settingId} {
+        allow read: if isOwner(uid) && settingId == 'notifications';
+        allow create, update: if isOwner(uid)
+          && settingId == 'notifications'
+          && request.resource.data.enabled is bool
+          && request.resource.data.subscribedTrainNumbers is list
+          && request.resource.data.subscribedTrainNumbers.size() <= 25
+          && request.resource.data.keys().hasOnly([
+            'enabled',
+            'subscribedTrainNumbers',
+            'updatedAtIso'
+          ]);
+        allow delete: if isOwner(uid) && settingId == 'notifications';
+      }
+    }
+
+    // Deny all other collections/paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
