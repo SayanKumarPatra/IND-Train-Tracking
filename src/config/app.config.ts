@@ -48,5 +48,6 @@ export const APP_CONFIG = {
     recentSearches: 'ind_train_tracking_recent_searches_v1',
     recentTrains: 'ind_train_tracking_recent_trains_v1',
     notifications: 'ind_train_tracking_notifications_v1',
+    onboardingDone: 'ind_train_tracking_onboarding_v1',
   },
 } as const;

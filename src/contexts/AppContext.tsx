@@ -65,6 +65,9 @@ interface AppContextValue {
   notifications: AppNotification[];
   unreadCount: number;
   markAllNotificationsRead: () => void;
+  onboardingCompleted: boolean;
+  completeGuestOnboarding: () => void;
+  resetOnboarding: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -103,6 +106,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       APP_CONFIG.storageKeys.notifications,
       DEFAULT_NOTIFICATIONS
     )
+  );
+
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(() =>
+    localStorageService.get<boolean>(APP_CONFIG.storageKeys.onboardingDone, false)
   );
 
   useEffect(() => {
@@ -194,6 +201,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
+  const completeGuestOnboarding = useCallback(() => {
+    setOnboardingCompleted(true);
+    localStorageService.set(APP_CONFIG.storageKeys.onboardingDone, true);
+  }, []);
+
+  const resetOnboarding = useCallback(() => {
+    setOnboardingCompleted(false);
+    localStorageService.set(APP_CONFIG.storageKeys.onboardingDone, false);
+  }, []);
+
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications]
@@ -220,6 +237,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notifications,
       unreadCount,
       markAllNotificationsRead,
+      onboardingCompleted,
+      completeGuestOnboarding,
+      resetOnboarding,
     }),
     [
       preferences,
@@ -240,6 +260,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       notifications,
       unreadCount,
       markAllNotificationsRead,
+      onboardingCompleted,
+      completeGuestOnboarding,
+      resetOnboarding,
     ]
   );
 

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Box,
   Globe,
+  LogOut,
   Map as MapIcon,
   Moon,
   ShieldCheck,
@@ -24,6 +25,7 @@ export const SettingsPage: React.FC = () => {
     setDefaultCameraMode,
     setDefaultMapView,
     setAnimationsEnabled,
+    resetOnboarding,
   } = useApp();
 
   return (
@@ -155,8 +157,16 @@ export const SettingsPage: React.FC = () => {
           <p className="mt-2 text-xs leading-relaxed text-[#555555] dark:text-[#B5B5B5]">
             {t.settings.guestInfoBody}
           </p>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <PWAInstallButton />
+            <button
+              type="button"
+              onClick={resetOnboarding}
+              className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] border border-[#F07818] bg-white px-4 text-sm font-semibold text-[#F07818] hover:bg-[#FFF0E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F07818] dark:bg-[#1D1D1D] dark:hover:bg-[#2B1D12]"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>{t.welcome.restartOnboarding}</span>
+            </button>
           </div>
         </div>
 

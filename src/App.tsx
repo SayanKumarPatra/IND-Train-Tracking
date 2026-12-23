@@ -1,9 +1,11 @@
-import React from 'react';
-import { MotionConfig } from 'framer-motion';
-import { AppProvider } from '@/src/contexts/AppContext';
+import React, { useCallback, useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { AppProvider, useApp } from '@/src/contexts/AppContext';
 import { useRouter } from '@/src/hooks/useRouter';
 import { AppShell } from '@/src/components/layout/AppShell';
 import { ErrorBoundary } from '@/src/components/common/ErrorBoundary';
+import { SplashScreen } from '@/src/components/onboarding/SplashScreen';
+import { WelcomeScreen } from '@/src/components/onboarding/WelcomeScreen';
 import { HomeDashboardPage } from '@/src/features/dashboard/HomeDashboardPage';
 import { LiveTrackingPage } from '@/src/features/live-tracking/LiveTrackingPage';
 import { TrainSearchPage } from '@/src/features/train-search/TrainSearchPage';
@@ -92,12 +94,33 @@ function AppRoutes() {
   );
 }
 
+function AppFlow() {
+  const { onboardingCompleted, completeGuestOnboarding } = useApp();
+  const [showSplash, setShowSplash] = useState(true);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  return (
+    <AnimatePresence mode="wait">
+      {showSplash ? (
+        <SplashScreen key="splash" onFinish={handleSplashFinish} />
+      ) : !onboardingCompleted ? (
+        <WelcomeScreen key="welcome" onContinueAsGuest={completeGuestOnboarding} />
+      ) : (
+        <AppRoutes key="app" />
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <AppProvider>
-          <AppRoutes />
+          <AppFlow />
         </AppProvider>
       </MotionConfig>
     </ErrorBoundary>

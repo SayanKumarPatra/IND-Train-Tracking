@@ -252,6 +252,26 @@ export interface TranslationDictionary {
     minsAgo: string;
     today: string;
   };
+  welcome: {
+    splashTagline: string;
+    headerTagline: string;
+    heading: string;
+    subtitle: string;
+    featureLiveLocation: string;
+    featureTrainChat: string;
+    featureSchedule: string;
+    continueGoogle: string;
+    googleSecureNote: string;
+    googleNotConnected: string;
+    continueGuest: string;
+    legalPrefix: string;
+    privacyPolicy: string;
+    legalAnd: string;
+    termsOfUse: string;
+    privacyModalBody: string;
+    termsModalBody: string;
+    restartOnboarding: string;
+  };
   loading: string;
 }
 
@@ -513,6 +533,29 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       minsAgo: '12m ago',
       today: 'Today',
     },
+    welcome: {
+      splashTagline: 'Live Train Status • Schedule • PNR • More',
+      headerTagline: 'Indian Railway Train Status – Live, Fast & Accurate',
+      heading: 'Welcome',
+      subtitle: 'Track your trains and get real-time information',
+      featureLiveLocation: 'Live Location',
+      featureTrainChat: 'Train Chat',
+      featureSchedule: 'Schedule & Stations',
+      continueGoogle: 'Continue with Google',
+      googleSecureNote: 'Your Google account is secure and private',
+      googleNotConnected:
+        'Google sign-in is not connected yet in this frontend phase. Please tap "Continue as Guest" to explore IND Train Tracking.',
+      continueGuest: 'Continue as Guest',
+      legalPrefix: 'By continuing, you agree to our',
+      privacyPolicy: 'Privacy Policy',
+      legalAnd: 'and',
+      termsOfUse: 'Terms of Use',
+      privacyModalBody:
+        'IND Train Tracking currently runs in frontend-only Guest Mode. No personal information, Google credentials, or live railway enquiries are sent to external servers. Your saved trains and preferences stay strictly on this device.',
+      termsModalBody:
+        'All train positions, delays, station boards, and PNR results displayed in this phase are simulated demo examples for preview purposes. Do not rely on demo schedules for actual travel planning.',
+      restartOnboarding: 'Return to Welcome Screen',
+    },
     loading: 'Loading IND Train Tracking...',
   },
 
@@ -773,6 +816,29 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       minsAgo: '১২ মি. আগে',
       today: 'আজ',
     },
+    welcome: {
+      splashTagline: 'লাইভ ট্রেন স্ট্যাটাস • সময়সূচি • PNR • আরও',
+      headerTagline: 'ভারতীয় রেলওয়ে ট্রেন স্ট্যাটাস – লাইভ, দ্রুত ও নির্ভুল',
+      heading: 'স্বাগতম',
+      subtitle: 'আপনার ট্রেন ট্র্যাক করুন এবং তাৎক্ষণিক তথ্য পান',
+      featureLiveLocation: 'লাইভ লোকেশন',
+      featureTrainChat: 'ট্রেন চ্যাট',
+      featureSchedule: 'সময়সূচি ও স্টেশন',
+      continueGoogle: 'Google দিয়ে চালিয়ে যান',
+      googleSecureNote: 'আপনার Google অ্যাকাউন্ট সুরক্ষিত ও ব্যক্তিগত',
+      googleNotConnected:
+        'এই ফ্রন্টএন্ড পর্যায়ে Google সাইন-ইন এখনো সংযুক্ত নয়। অ্যাপটি ব্যবহার করতে "গেস্ট হিসেবে চালিয়ে যান" বাটনে ট্যাপ করুন।',
+      continueGuest: 'গেস্ট হিসেবে চালিয়ে যান',
+      legalPrefix: 'এগিয়ে যাওয়ার মাধ্যমে আপনি আমাদের',
+      privacyPolicy: 'গোপনীয়তা নীতি',
+      legalAnd: 'এবং',
+      termsOfUse: 'ব্যবহারের শর্তাবলি',
+      privacyModalBody:
+        'IND Train Tracking বর্তমানে শুধু ফ্রন্টএন্ড গেস্ট মোডে চলছে। কোনো ব্যক্তিগত তথ্য বা Google লগইন বাইরের সার্ভারে পাঠানো হয় না। আপনার পছন্দ ও প্রিয় ট্রেনগুলো শুধু এই ডিভাইসেই সংরক্ষিত থাকে।',
+      termsModalBody:
+        'এই পর্যায়ে দেখানো সমস্ত ট্রেনের অবস্থান, বিলম্ব, স্টেশন বোর্ড ও PNR ফলাফল সিমুলেটেড ডেমো উদাহরণ। প্রকৃত ভ্রমণের জন্য ডেমো সময়সূচির ওপর নির্ভর করবেন না।',
+      restartOnboarding: 'স্বাগতম স্ক্রিনে ফিরে যান',
+    },
     loading: 'IND Train Tracking লোড হচ্ছে...',
   },
 
@@ -1032,6 +1098,29 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       justNow: 'अभी',
       minsAgo: '12 मि. पहले',
       today: 'आज',
+    },
+    welcome: {
+      splashTagline: 'लाइव ट्रेन स्थिति • समय-सारणी • PNR • अधिक',
+      headerTagline: 'भारतीय रेलवे ट्रेन स्थिति – लाइव, तेज़ और सटीक',
+      heading: 'स्वागत है',
+      subtitle: 'अपनी ट्रेन ट्रैक करें और रीयल-टाइम जानकारी पाएँ',
+      featureLiveLocation: 'लाइव लोकेशन',
+      featureTrainChat: 'ट्रेन चैट',
+      featureSchedule: 'समय-सारणी व स्टेशन',
+      continueGoogle: 'Google के साथ जारी रखें',
+      googleSecureNote: 'आपका Google खाता सुरक्षित और निजी है',
+      googleNotConnected:
+        'इस फ्रंटएंड चरण में Google साइन-इन अभी जुड़ा नहीं है। कृपया ऐप खोलने के लिए "गेस्ट के रूप में जारी रखें" चुनें।',
+      continueGuest: 'गेस्ट के रूप में जारी रखें',
+      legalPrefix: 'जारी रखकर आप हमारी',
+      privacyPolicy: 'गोपनीयता नीति',
+      legalAnd: 'और',
+      termsOfUse: 'उपयोग की शर्तों',
+      privacyModalBody:
+        'IND Train Tracking वर्तमान में केवल फ्रंटएंड गेस्ट मोड में चलता है। कोई भी व्यक्तिगत जानकारी या Google विवरण बाहरी सर्वर पर नहीं भेजा जाता। आपकी प्राथमिकताएँ और सहेजी गई ट्रेनें इसी डिवाइस पर रहती हैं।',
+      termsModalBody:
+        'इस चरण में दिखाई गई सभी ट्रेन स्थिति, देरी, स्टेशन बोर्ड और PNR परिणाम सिमुलेटेड डेमो उदाहरण हैं। वास्तविक यात्रा योजना के लिए डेमो डेटा पर निर्भर न रहें।',
+      restartOnboarding: 'स्वागत स्क्रीन पर वापस जाएँ',
     },
     loading: 'IND Train Tracking लोड हो रहा है...',
   },
